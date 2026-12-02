@@ -1,0 +1,70 @@
+@if (!auth.autenticado()) {
+  <main class="login-page">
+    <section class="login-card">
+      <div class="brand-mark" aria-hidden="true">C</div>
+      <p class="eyebrow">PROJETO DEMONSTRATIVO</p>
+      <h1>Clara Gestão</h1>
+      <p class="muted">Clientes, profissionais e atendimentos em uma rotina simples e organizada.</p>
+      <form (ngSubmit)="entrar()" class="stack">
+        <label>Usuário<input name="usuario" [(ngModel)]="login.usuario" autocomplete="username" required></label>
+        <label>Senha<input name="senha" [(ngModel)]="login.senha" type="password" autocomplete="current-password" required></label>
+        <button class="primary" type="submit">Entrar na demonstração</button>
+      </form>
+      <p class="hint">Acesso local: <strong>admin</strong> / <strong>admin123</strong></p>
+      @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+    </section>
+  </main>
+} @else {
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">C</span><div><strong>Clara</strong><small>Gestão de atendimentos</small></div></div>
+      <nav aria-label="Navegação principal">
+        <button [class.active]="view() === 'dashboard'" (click)="view.set('dashboard')">Visão geral</button>
+        <button [class.active]="view() === 'agenda'" (click)="view.set('agenda')">Agenda</button>
+        <button [class.active]="view() === 'clientes'" (click)="view.set('clientes')">Clientes</button>
+        <button [class.active]="view() === 'profissionais'" (click)="view.set('profissionais')">Profissionais</button>
+      </nav>
+      <div class="demo-note"><strong>Dados fictícios</strong><span>Projeto de portfólio full stack</span></div>
+      <button class="logout" (click)="sair()">Sair</button>
+    </aside>
+    <main class="content">
+      <header class="topbar">
+        <div><p class="eyebrow">ESPAÇO DE TRABALHO</p><h1>{{ view() === 'dashboard' ? 'Visão geral' : view() === 'agenda' ? 'Agenda de atendimentos' : view() === 'clientes' ? 'Clientes' : 'Profissionais' }}</h1></div>
+        <button class="secondary" (click)="carregar()" [disabled]="loading()">{{ loading() ? 'Atualizando…' : 'Atualizar dados' }}</button>
+      </header>
+      @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+
+      @if (view() === 'dashboard' && dashboard(); as resumo) {
+        <section class="welcome"><div><p class="eyebrow">ROTINA MAIS CLARA</p><h2>O essencial para cuidar do próximo atendimento.</h2><p>Acompanhe a agenda, organize cadastros e veja os principais números da operação.</p></div><button class="primary" (click)="view.set('agenda')">Novo atendimento</button></section>
+        <section class="metrics" aria-label="Indicadores">
+          <article><span>Clientes</span><strong>{{ resumo.totalClientes }}</strong><small>cadastros ativos</small></article>
+          <article><span>Profissionais</span><strong>{{ resumo.profissionaisAtivos }}</strong><small>disponíveis</small></article>
+          <article><span>Na agenda</span><strong>{{ resumo.atendimentosAgendados }}</strong><small>atendimentos futuros</small></article>
+          <article class="accent"><span>Receita concluída</span><strong>R$ {{ resumo.receitaConcluida | number:'1.2-2' }}</strong><small>{{ resumo.atendimentosConcluidos }} atendimento(s)</small></article>
+        </section>
+        <section class="panel"><div class="panel-title"><div><p class="eyebrow">PRÓXIMOS COMPROMISSOS</p><h2>Agenda recente</h2></div><button class="text-button" (click)="view.set('agenda')">Ver agenda completa →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Cliente</th><th>Profissional</th><th>Status</th></tr></thead><tbody>
+            @for (item of atendimentos().slice(0, 5); track item.id) { <tr><td>{{ item.dataHora | date:'dd/MM/yyyy, HH:mm' }}</td><td>{{ item.clienteNome }}</td><td>{{ item.profissionalNome }}</td><td><span class="status" [class]="item.status.toLowerCase()">{{ item.status }}</span></td></tr> }
+          </tbody></table></div>
+        </section>
+      }
+
+      @if (view() === 'clientes') {
+        <section class="panel form-panel"><div><p class="eyebrow">NOVO CADASTRO</p><h2>Adicionar cliente</h2></div>
+          <form class="form-grid" (ngSubmit)="salvarCliente()"><label>Nome completo<input name="nomeCliente" [(ngModel)]="cliente.nome" required maxlength="120"></label><label>E-mail<input name="emailCliente" [(ngModel)]="cliente.email" type="email" required></label><label>Telefone<input name="telefoneCliente" [(ngModel)]="cliente.telefone" required></label><button class="primary" type="submit">Salvar cliente</button></form>
+        </section>
+        <section class="panel"><div class="panel-title"><h2>Carteira de clientes</h2><span class="muted">{{ clientes().length }} registro(s)</span></div><div class="table-wrap"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th></tr></thead><tbody>@for (item of clientes(); track item.id) { <tr><td><strong>{{ item.nome }}</strong></td><td>{{ item.email }}</td><td>{{ item.telefone }}</td></tr> }</tbody></table></div></section>
+      }
+
+      @if (view() === 'profissionais') {
+        <section class="panel form-panel"><div><p class="eyebrow">EQUIPE</p><h2>Adicionar profissional</h2></div><form class="form-grid two" (ngSubmit)="salvarProfissional()"><label>Nome completo<input name="nomeProfissional" [(ngModel)]="profissional.nome" required></label><label>Especialidade<input name="especialidade" [(ngModel)]="profissional.especialidade" required></label><button class="primary" type="submit">Salvar profissional</button></form></section>
+        <section class="cards-list">@for (item of profissionais(); track item.id) { <article class="person-card"><div class="avatar">{{ item.nome.charAt(0) }}</div><div><h3>{{ item.nome }}</h3><p>{{ item.especialidade }}</p></div><span class="status" [class]="item.ativo ? 'concluido' : 'cancelado'">{{ item.ativo ? 'ATIVO' : 'INATIVO' }}</span></article> }</section>
+      }
+
+      @if (view() === 'agenda') {
+        <section class="panel form-panel"><div><p class="eyebrow">NOVO COMPROMISSO</p><h2>Agendar atendimento</h2></div><form class="appointment-form" (ngSubmit)="salvarAtendimento()"><label>Cliente<select name="clienteId" [(ngModel)]="atendimento.clienteId" required>@for (item of clientes(); track item.id) { <option [ngValue]="item.id">{{ item.nome }}</option> }</select></label><label>Profissional<select name="profissionalId" [(ngModel)]="atendimento.profissionalId" required>@for (item of profissionais(); track item.id) { <option [ngValue]="item.id">{{ item.nome }} — {{ item.especialidade }}</option> }</select></label><label>Data e hora<input name="dataHora" [(ngModel)]="atendimento.dataHora" type="datetime-local" required></label><label>Valor (R$)<input name="valor" [(ngModel)]="atendimento.valor" type="number" min="0.01" step="0.01" required></label><label class="full">Motivo<input name="motivo" [(ngModel)]="atendimento.motivo" required maxlength="500"></label><button class="primary" type="submit">Confirmar agendamento</button></form></section>
+        <section class="panel"><div class="panel-title"><h2>Todos os atendimentos</h2><span class="muted">{{ atendimentos().length }} registro(s)</span></div><div class="table-wrap"><table><thead><tr><th>Data e hora</th><th>Cliente</th><th>Profissional</th><th>Motivo</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody>@for (item of atendimentos(); track item.id) { <tr><td>{{ item.dataHora | date:'dd/MM/yy HH:mm' }}</td><td>{{ item.clienteNome }}</td><td>{{ item.profissionalNome }}</td><td>{{ item.motivo }}</td><td>R$ {{ item.valor | number:'1.2-2' }}</td><td><span class="status" [class]="item.status.toLowerCase()">{{ item.status }}</span></td><td>@if (item.status === 'AGENDADO') { <div class="actions"><button (click)="alterarStatus(item, 'CONCLUIDO')">Concluir</button><button (click)="alterarStatus(item, 'CANCELADO')">Cancelar</button></div> }</td></tr> }</tbody></table></div></section>
+      }
+    </main>
+  </div>
+}
