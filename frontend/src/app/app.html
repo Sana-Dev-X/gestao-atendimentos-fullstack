@@ -57,8 +57,29 @@
       }
 
       @if (view() === 'profissionais') {
-        <section class="panel form-panel"><div><p class="eyebrow">EQUIPE</p><h2>Adicionar profissional</h2></div><form class="form-grid two" (ngSubmit)="salvarProfissional()"><label>Nome completo<input name="nomeProfissional" [(ngModel)]="profissional.nome" required></label><label>Especialidade<input name="especialidade" [(ngModel)]="profissional.especialidade" required></label><button class="primary" type="submit">Salvar profissional</button></form></section>
-        <section class="cards-list">@for (item of profissionais(); track item.id) { <article class="person-card"><div class="avatar">{{ item.nome.charAt(0) }}</div><div><h3>{{ item.nome }}</h3><p>{{ item.especialidade }}</p></div><span class="status" [class]="item.ativo ? 'concluido' : 'cancelado'">{{ item.ativo ? 'ATIVO' : 'INATIVO' }}</span></article> }</section>
+        <section class="panel form-panel"><div><p class="eyebrow">EQUIPE</p><h2>Adicionar profissional</h2></div><form class="form-grid two" (ngSubmit)="salvarProfissional()"><label>Nome completo<input name="nomeProfissional" [(ngModel)]="profissional.nome" required maxlength="120"></label><label>Especialidade<input name="especialidade" [(ngModel)]="profissional.especialidade" required maxlength="100"></label><button class="primary" type="submit">Salvar profissional</button></form></section>
+        <section class="cards-list" aria-label="Profissionais cadastrados">
+          @for (item of profissionais(); track item.id) {
+            <article class="person-card" [class.editing]="profissionalEmEdicao() === item.id">
+              @if (profissionalEmEdicao() !== item.id) {
+                <div class="avatar">{{ item.nome.charAt(0) }}</div>
+                <div class="person-info"><h3>{{ item.nome }}</h3><p>{{ item.especialidade }}</p></div>
+                <span class="status" [class]="item.ativo ? 'concluido' : 'cancelado'">{{ item.ativo ? 'ATIVO' : 'INATIVO' }}</span>
+                <button class="icon-button edit-button" type="button" (click)="iniciarEdicaoProfissional(item)" [attr.aria-label]="'Editar ' + item.nome" title="Editar profissional">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z"></path><path d="M20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"></path></svg>
+                </button>
+              } @else {
+                <form class="professional-edit-form" (ngSubmit)="salvarEdicaoProfissional(item.id)">
+                  <p class="eyebrow full-row">EDITAR PROFISSIONAL</p>
+                  <label>Nome completo<input name="nomeEdicao-{{ item.id }}" [(ngModel)]="edicaoProfissional.nome" required maxlength="120"></label>
+                  <label>Especialidade<input name="especialidadeEdicao-{{ item.id }}" [(ngModel)]="edicaoProfissional.especialidade" required maxlength="100"></label>
+                  <label>Status<select name="statusEdicao-{{ item.id }}" [(ngModel)]="edicaoProfissional.ativo" required><option [ngValue]="true">Ativo</option><option [ngValue]="false">Inativo</option></select></label>
+                  <div class="edit-actions"><button class="secondary" type="button" (click)="cancelarEdicaoProfissional()" [disabled]="salvandoProfissional()">Cancelar</button><button class="primary" type="submit" [disabled]="salvandoProfissional()">{{ salvandoProfissional() ? 'Salvando…' : 'Salvar alterações' }}</button></div>
+                </form>
+              }
+            </article>
+          }
+        </section>
       }
 
       @if (view() === 'agenda') {
