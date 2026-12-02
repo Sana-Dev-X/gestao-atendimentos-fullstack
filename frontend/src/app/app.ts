@@ -18,12 +18,15 @@ export class App implements OnInit {
   readonly dashboard = signal<Dashboard | null>(null);
   readonly clientes = signal<Cliente[]>([]);
   readonly profissionais = signal<Profissional[]>([]);
+  readonly profissionalEmEdicao = signal<number | null>(null);
+  readonly salvandoProfissional = signal(false);
   readonly atendimentos = signal<Atendimento[]>([]);
   readonly loading = signal(false);
   readonly error = signal('');
   readonly login = { usuario: 'admin', senha: 'admin123' };
   cliente = { nome: '', email: '', telefone: '' };
   profissional = { nome: '', especialidade: '' };
+  edicaoProfissional = { nome: '', especialidade: '', ativo: true };
   atendimento = { clienteId: 0, profissionalId: 0, dataHora: '', motivo: '', valor: 180 };
 
   ngOnInit(): void {
@@ -72,6 +75,27 @@ export class App implements OnInit {
     this.profissional = { nome: '', especialidade: '' };
   }
 
+  iniciarEdicaoProfissional(item: Profissional): void {
+    this.edicaoProfissional = { nome: item.nome, especialidade: item.especialidade, ativo: item.ativo };
+    this.profissionalEmEdicao.set(item.id);
+    this.error.set('');
+  }
+
+  cancelarEdicaoProfissional(): void {
+    this.profissionalEmEdicao.set(null);
+    this.edicaoProfissional = { nome: '', especialidade: '', ativo: true };
+  }
+
+  async salvarEdicaoProfissional(id: number): Promise<void> {
+    this.salvandoProfissional.set(true);
+    try {
+      const sucesso = await this.executar(() => this.api.atualizarProfissional(id, { ...this.edicaoProfissional }));
+      if (sucesso) this.cancelarEdicaoProfissional();
+    } finally {
+      this.salvandoProfissional.set(false);
+    }
+  }
+
   async salvarAtendimento(): Promise<void> {
     await this.executar(() => this.api.criarAtendimento({ ...this.atendimento, valor: Number(this.atendimento.valor) }));
     this.atendimento.motivo = '';
@@ -82,14 +106,16 @@ export class App implements OnInit {
     await this.executar(() => this.api.alterarStatus(item.id, status));
   }
 
-  private async executar(operacao: () => unknown): Promise<void> {
+  private async executar(operacao: () => unknown): Promise<boolean> {
     this.error.set('');
     try {
       await firstValueFrom(operacao() as never);
       await this.carregar();
+      return true;
     } catch (error: unknown) {
       const detail = (error as { error?: { detail?: string } })?.error?.detail;
       this.error.set(detail || 'Não foi possível concluir a operação. Revise os dados informados.');
+      return false;
     }
   }
 

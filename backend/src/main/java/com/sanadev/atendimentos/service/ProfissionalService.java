@@ -3,6 +3,7 @@ package com.sanadev.atendimentos.service;
 import com.sanadev.atendimentos.domain.Profissional;
 import com.sanadev.atendimentos.repository.ProfissionalRepository;
 import com.sanadev.atendimentos.web.dto.ProfissionalRequest;
+import com.sanadev.atendimentos.web.dto.ProfissionalUpdateRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,15 @@ public class ProfissionalService {
         Profissional profissional = new Profissional();
         profissional.setNome(request.nome().trim());
         profissional.setEspecialidade(request.especialidade().trim());
+        return repository.save(profissional);
+    }
+
+    @Transactional
+    public Profissional atualizar(Long id, ProfissionalUpdateRequest request) {
+        Profissional profissional = buscar(id);
+        profissional.setNome(request.nome().trim());
+        profissional.setEspecialidade(request.especialidade().trim());
+        profissional.setAtivo(request.ativo());
         return repository.save(profissional);
     }
 

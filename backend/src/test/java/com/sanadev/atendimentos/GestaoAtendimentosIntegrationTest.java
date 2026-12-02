@@ -50,4 +50,26 @@ class GestaoAtendimentosIntegrationTest {
         mvc.perform(post("/api/atendimentos").with(httpBasic("admin", "admin123")).contentType(MediaType.APPLICATION_JSON).content(json))
             .andExpect(status().isUnprocessableEntity());
     }
+
+    @Test void atualizaProfissionalEAlternaStatus() throws Exception {
+        String criacao = "{\"nome\":\"Profissional Edição\",\"especialidade\":\"Terapia\"}";
+        String resposta = mvc.perform(post("/api/profissionais").with(httpBasic("admin", "admin123")).contentType(MediaType.APPLICATION_JSON).content(criacao))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+        long id = new com.fasterxml.jackson.databind.ObjectMapper().readTree(resposta).get("id").asLong();
+
+        String inativacao = "{\"nome\":\"  Profissional Atualizado  \",\"especialidade\":\"  Psicologia  \",\"ativo\":false}";
+        mvc.perform(put("/api/profissionais/" + id).with(httpBasic("admin", "admin123")).contentType(MediaType.APPLICATION_JSON).content(inativacao))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.nome").value("Profissional Atualizado"))
+            .andExpect(jsonPath("$.especialidade").value("Psicologia"))
+            .andExpect(jsonPath("$.ativo").value(false));
+
+        String reativacao = "{\"nome\":\"Profissional Atualizado\",\"especialidade\":\"Psicologia\",\"ativo\":true}";
+        mvc.perform(put("/api/profissionais/" + id).with(httpBasic("admin", "admin123")).contentType(MediaType.APPLICATION_JSON).content(reativacao))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.ativo").value(true));
+
+        mvc.perform(put("/api/profissionais/" + id).with(httpBasic("admin", "admin123")).contentType(MediaType.APPLICATION_JSON)
+                .content("{\"nome\":\"Profissional Atualizado\",\"especialidade\":\"Psicologia\"}"))
+            .andExpect(status().isBadRequest());
+    }
 }
