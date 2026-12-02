@@ -4,7 +4,7 @@ spring:
   application:
     name: gestao-atendimentos
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/atendimentos}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/atendimentos}
     username: ${DB_USERNAME:atendimentos}
     password: ${DB_PASSWORD:atendimentos123}
   jpa:

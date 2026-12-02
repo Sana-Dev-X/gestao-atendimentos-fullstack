@@ -40,6 +40,8 @@ flowchart LR
 
 Pré-requisitos: Docker e Docker Compose.
 
+O PostgreSQL usa a porta local `5433` por padrão para evitar conflito com outro banco que já esteja usando `5432`. Para alterá-la, defina `POSTGRES_PORT` no arquivo `.env`.
+
 ```bash
 docker compose up --build
 ```
@@ -48,7 +50,7 @@ Acesse `http://localhost:4200`.
 
 **Credenciais exclusivas da demonstração local:** `admin` / `admin123`.
 
-Para personalizar o ambiente, copie `.env.example` para `.env` e substitua as senhas antes de iniciar.
+Para personalizar o ambiente, copie `.env.example` para `.env` e substitua as senhas **antes da primeira inicialização**. O PostgreSQL preserva a senha original no volume; alterar `POSTGRES_PASSWORD` depois não atualiza essa senha automaticamente. Para recriar exclusivamente os dados fictícios com novas senhas, use `docker compose down -v` e depois `docker compose up --build`. Atenção: o comando `down -v` apaga os dados deste projeto.
 
 ## Executar em desenvolvimento
 
@@ -62,8 +64,10 @@ docker compose up -d postgres
 
 ```bash
 cd backend
-# Windows
-mvnw.cmd spring-boot:run
+# Git Bash
+./mvnw.cmd spring-boot:run
+# Windows PowerShell
+.\mvnw.cmd spring-boot:run
 # Linux/macOS
 sh mvnw spring-boot:run
 ```
