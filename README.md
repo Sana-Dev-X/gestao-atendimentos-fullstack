@@ -8,7 +8,7 @@ Aplicação full stack para organizar clientes, profissionais, agenda e indicado
 
 - Dashboard com clientes, profissionais ativos, atendimentos e receita concluída.
 - Cadastro e edição de clientes com validação de e-mail único.
-- Cadastro e ativação/inativação de profissionais pela API.
+- Cadastro de profissionais e edição pelo card, incluindo nome, especialidade e ativação/inativação.
 - Agendamento com validação de conflito de horário e bloqueio de datas passadas.
 - Conclusão e cancelamento de atendimentos.
 - Tratamento de erros com `ProblemDetail`.
@@ -108,6 +108,7 @@ Se o Chrome não estiver no caminho padrão, defina `CHROME_BIN` para um navegad
 | GET/POST | `/api/clientes` | Listar e cadastrar clientes |
 | PUT/DELETE | `/api/clientes/{id}` | Atualizar e excluir clientes |
 | GET/POST | `/api/profissionais` | Listar e cadastrar profissionais |
+| PUT | `/api/profissionais/{id}` | Atualizar nome, especialidade e status |
 | PATCH | `/api/profissionais/{id}/status` | Ativar ou inativar profissional |
 | GET/POST | `/api/atendimentos` | Listar e agendar atendimentos |
 | PATCH | `/api/atendimentos/{id}/status` | Concluir ou cancelar atendimento |
